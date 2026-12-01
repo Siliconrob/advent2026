@@ -1,6 +1,6 @@
 import math
 from collections.abc import Callable
-from typing import Tuple, Counter
+from typing import Counter
 
 from aocd.models import Puzzle
 from dotenv import load_dotenv
