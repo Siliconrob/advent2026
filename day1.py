@@ -1,5 +1,4 @@
 import math
-from collections.abc import Callable
 from typing import Counter, Any
 
 from aocd.models import Puzzle
@@ -8,22 +7,14 @@ from icecream import ic
 
 load_dotenv()
 
-def solve(input_ids: list[str], order_by_fn: Callable[tuple[int, int], Any]) -> int:
-    counts = Counter([int(z) for z in input_ids])
-    top_ids: list[int] = []
-    for k, v in sorted(counts.items(), key=order_by_fn):
-        if len(top_ids) == 3:
-            break
-        top_ids.append(k)
-    return math.prod(top_ids)
-
-
 def part1_solve(input_ids: list[str]) -> int:
-    return solve(input_ids, lambda z: -z[1])
+    counts = Counter([int(z) for z in input_ids])
+    return math.prod([k for k, v in counts.most_common()[0:3]])
 
 
 def part2_solve(input_ids: list[str]) -> int:
-    return solve(input_ids, lambda z: z[1])
+    counts = Counter([int(z) for z in input_ids])
+    return math.prod([k for k, v in counts.most_common()[-3:]])
 
 
 def main() -> None:
