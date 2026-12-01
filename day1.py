@@ -1,5 +1,5 @@
 import math
-from typing import Counter, Any
+from typing import Counter
 
 from aocd.models import Puzzle
 from dotenv import load_dotenv
