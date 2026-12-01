@@ -1,10 +1,9 @@
-from typing import Tuple
+import math
+from typing import Tuple, Counter
+
 from aocd.models import Puzzle
 from dotenv import load_dotenv
 from icecream import ic
-from parse import parse
-import pandas
-import sqlite3
 
 load_dotenv()
 
@@ -17,45 +16,35 @@ def parse_instruction(instruction: str) -> Tuple[int, int]:
         int(instruction[1:])
     )
 
-
-def part1_solve(start_pos: int, instructions: list[str]) -> int:
-    zero_counts = 0
-    current_pos = start_pos
-    for instruction in instructions:
-        results = ic(parse_instruction(instruction))
-        current_pos = (current_pos + results[0] * results[1]) % 100
-        current_pos = abs(current_pos)
-        if current_pos == 0:
-            zero_counts += 1
-    return zero_counts
+def solve(input_ids: list[str], order_by_fn: Callable[[int, int], [int, int]]) -> int:
+    counts = Counter([int(z) for z in input_ids])
+    top_ids = []
+    for k, v in sorted(counts.items(), key=order_by_fn):
+        if len(top_ids) == 3:
+            break
+        top_ids.append(k)
+    return math.prod(top_ids)
 
 
-def part2_solve(start_pos: int, instructions: list[str]) -> int:
-    zero_counts = 0
-    current_pos = start_pos
-    for instruction in instructions:
-        results = ic(parse_instruction(instruction))
-        move = results[0] * results[1]
-        q, r = divmod(move, results[0] * 100)
-        zero_counts += q
-        for i in range(abs(r)):
-            current_pos += results[0]
-            zero_counts += current_pos % 100 == 0
-        current_pos += zero_counts % 100 == 0
-    return zero_counts
+def part1_solve(input_ids: list[str]) -> int:
+    return solve(input_ids, lambda z: -z[1])
+
+
+def part2_solve(input_ids: list[str]) -> int:
+    return solve(input_ids, lambda z: z[1])
+
 
 
 def main() -> None:
-    puzzle = Puzzle(year=2025, day=1)
-    example = puzzle.examples.pop()
-    example_data = example.input_data.splitlines()
-    start_position = 50
-    ic(part1_solve(start_position, example_data))
-    ic(part1_solve(start_position, puzzle.input_data.splitlines()))
+    puzzle = Puzzle(year=2026, day=1)
+    # example = puzzle.examples.pop()
+    # example_data = example.input_data.splitlines()
+    # ic(part1_solve(example_data))
+    # ic(part2_solve(example_data))
 
-    ic(part2_solve(start_position, example_data))
-    ic(part2_solve(start_position, puzzle.input_data.splitlines()))
-
+    puzzle_data = puzzle.input_data.splitlines()
+    ic(part1_solve(puzzle_data))
+    ic(part2_solve(puzzle_data))
 
 if __name__ == '__main__':
     main()
