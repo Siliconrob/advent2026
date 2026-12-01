@@ -1,4 +1,5 @@
 import math
+from collections.abc import Callable
 from typing import Tuple, Counter
 
 from aocd.models import Puzzle
@@ -6,15 +7,6 @@ from dotenv import load_dotenv
 from icecream import ic
 
 load_dotenv()
-
-# number1, spacer, number2 = parse('{:d}{:s}{:d}', input_line)
-
-def parse_instruction(instruction: str) -> Tuple[int, int]:
-    direction = -1 if instruction[0:1] == 'L' else 1
-    return (
-        direction,
-        int(instruction[1:])
-    )
 
 def solve(input_ids: list[str], order_by_fn: Callable[[int, int], [int, int]]) -> int:
     counts = Counter([int(z) for z in input_ids])
