@@ -1,11 +1,14 @@
 from typing import Tuple
-
 from aocd.models import Puzzle
 from dotenv import load_dotenv
 from icecream import ic
+from parse import parse
+import pandas
+import sqlite3
 
 load_dotenv()
 
+# number1, spacer, number2 = parse('{:d}{:s}{:d}', input_line)
 
 def parse_instruction(instruction: str) -> Tuple[int, int]:
     direction = -1 if instruction[0:1] == 'L' else 1
