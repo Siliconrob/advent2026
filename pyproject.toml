@@ -6,6 +6,7 @@ dependencies = [
     "advent-of-code-data>=2.2.0",
     "icecream>=2.2.0",
     "more-itertools>=11.2.1",
+    "mypy>=1.11",
     "networkx>=3.7",
     "numpy>=2.5.5",
     "pandas>=3.1.2",

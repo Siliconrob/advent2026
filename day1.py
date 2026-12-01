@@ -1,6 +1,6 @@
 import math
 from collections.abc import Callable
-from typing import Counter
+from typing import Counter, Any
 
 from aocd.models import Puzzle
 from dotenv import load_dotenv
@@ -8,9 +8,9 @@ from icecream import ic
 
 load_dotenv()
 
-def solve(input_ids: list[str], order_by_fn: Callable[[int, int], [int, int]]) -> int:
+def solve(input_ids: list[str], order_by_fn: Callable[tuple[int, int], Any]) -> int:
     counts = Counter([int(z) for z in input_ids])
-    top_ids = []
+    top_ids: list[int] = []
     for k, v in sorted(counts.items(), key=order_by_fn):
         if len(top_ids) == 3:
             break
@@ -24,7 +24,6 @@ def part1_solve(input_ids: list[str]) -> int:
 
 def part2_solve(input_ids: list[str]) -> int:
     return solve(input_ids, lambda z: z[1])
-
 
 
 def main() -> None:
