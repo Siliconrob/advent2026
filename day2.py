@@ -1,4 +1,5 @@
-from collections import Counter
+from collections import Counter, deque
+from itertools import cycle
 from typing import Tuple
 import more_itertools
 import networkx
@@ -9,70 +10,82 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-def is_palindrome(input: str) -> bool:
-    mid_point = len(input) // 2
-    first_half = input[:mid_point]
-    second_half = input[mid_point:]
-    return first_half == second_half
+
+def part1_solve(input_text: str, program_text: str) -> int:
+    waypoints =  deque(program_text)
+    current_position = 0
+    while len(waypoints) > 0:
+        current_position += 1
+        current_waypoint = waypoints.popleft()
+        current_item = ic(input_text[current_position % len(input_text)])
+        while current_item != current_waypoint:
+            current_position += 1
+            current_item = ic(input_text[current_position % len(input_text)])
+    return current_position
 
 
-def part1_solve(id_ranges: list[str]) -> int:
-    invalid_ids = []
-    for id_range in id_ranges:
-        start, end = id_range.split('-')
-        for current_number in range(int(start), int(end)+1):
-            if is_palindrome(str(current_number)):
-                invalid_ids.append(current_number)
-    return sum(invalid_ids)
+def part2_solve(input_text: str, program_text: str) -> int:
+    program_chars =  Counter(program_text)
+    ordered = deque(reversed(input_text[1:]))
 
+    lookup_table = {("r", "v"): 5,
+                 ("r", "b"): 4,
+                 ("r", "g"): 3,
+                 ("r", "y"): 2,
+                 ("r", "o"): 1,
+                 ("v", "b"): 5,
+                 ("v", "g"): 4,
+                 ("v", "y"): 3,
+                 ("v", "o"): 2,
+                 ("v", "r"): 1,
+                 ("b", "g"): 5,
+                 ("b", "y"): 4,
+                 ("b", "o"): 3,
+                 ("b", "r"): 2,
+                 ("b", "v"): 1,
+                 ("g", "y"): 5,
+                 ("g", "o"): 4,
+                 ("g", "r"): 3,
+                 ("g", "v"): 2,
+                 ("g", "b"): 1,
+                    ("y", "o"): 5,
+                    ("y", "r"): 4,
+                    ("y", "v"): 3,
+                    ("y", "b"): 2,
+                    ("y", "g"): 1,
 
-def find_longest_substring(input: str) -> str:
-    seen = []
-    for element in input:
-        if element in seen:
-            break
-        seen.append(element)
-    return "".join(seen)
+                    ("o", "r"): 5,
+                    ("o", "v"): 4,
+                    ("o", "b"): 3,
+                    ("o", "g"): 2,
+                    ("o", "y"): 1,
+                    }
 
+    start_char = "r"
+    distance = program_chars[start_char] * len(input_text)
+    while len(ordered) > 0:
+        current_item = ordered.popleft()
+        found_chars = program_chars[current_item]
+        if found_chars > 0:
+            gap_size = lookup_table[(start_char, current_item)]
+            distance += gap_size
+            distance += (found_chars - 1) * len(input_text)
+            start_char = current_item
+            continue
+    return distance
 
-def part2_solve(id_ranges: list[str]) -> int:
-    invalid_ids = []
-    for id_range in id_ranges:
-        start, end = id_range.split('-')
-        for current_number in range(int(start), int(end)+1):
-            if current_number < 10:
-                continue
-            number_text = str(current_number)
-            counts = Counter(number_text)
-            if len(counts) == 1:
-                invalid_ids.append(current_number)
-                continue
-            if len(counts) < len(number_text):
-                for key, value in counts.items():
-                    if value > 1:
-                        number_text = number_text.replace(key, '', value)
-                if number_text == "":
-                    if is_palindrome(str(current_number)):
-                        invalid_ids.append(current_number)
-                        continue
-                    part = find_longest_substring(str(current_number))
-                    removed = str(current_number).replace(part, '')
-                    if removed == "":
-                        invalid_ids.append(current_number)
-
-    return sum(invalid_ids)
 
 def main() -> None:
-    puzzle = Puzzle(year=2025, day=2)
+    puzzle = Puzzle(year=2026, day=2)
     data = puzzle.input_data
-    example = puzzle.examples.pop()
-    example_data = example.input_data.split(",")
+    input_options = "roygbv"
 
-    ic(part1_solve(example_data))
-    ic(part1_solve(puzzle.input_data.split(",")))
+    for original, expected in [("rybryb", 32), ("vrvbvg", 33)]:
+        if expected == ic(part2_solve(input_options, original)):
+            print(expected)
 
-    ic(part2_solve(example_data))
-    ic(part2_solve(puzzle.input_data.split(",")))
+    ic(part2_solve(input_options, data))
+
 
 if __name__ == '__main__':
     main()
