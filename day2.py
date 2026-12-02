@@ -55,9 +55,9 @@ def main() -> None:
     data = puzzle.input_data
     input_options = "roygbv"
 
-    for original, expected in [("rybryb", 32), ("vrvbvg", 33)]:
-        if expected == ic(part2_solve(input_options, original)):
-            print(expected)
+    # for original, expected in [("rybryb", 32), ("vrvbvg", 33)]:
+    #     if expected == ic(part2_solve(input_options, original)):
+    #         print("Correct")
 
     ic(part2_solve(input_options, data))
 
