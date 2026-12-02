@@ -40,7 +40,7 @@ def part2_solve(batteries: list[str]) -> int:
 
 
 def main() -> None:
-    puzzle = Puzzle(year=2025, day=3)
+    puzzle = Puzzle(year=2026, day=3)
     data = puzzle.input_data
     example = puzzle.examples.pop()
     example_data = example.input_data.splitlines()
