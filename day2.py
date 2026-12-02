@@ -42,11 +42,8 @@ def part2_solve(input_text: str, program_text: str) -> int:
         current_item = ordered.popleft()
         found_chars = program_chars[current_item]
         if found_chars > 0:
-            gap_size = lookup_table[(start_char, current_item)]
-            distance += gap_size
-            distance += (found_chars - 1) * len(input_text)
+            distance += (found_chars - 1) * len(input_text) + lookup_table[(start_char, current_item)]
             start_char = current_item
-            continue
     return distance
 
 
