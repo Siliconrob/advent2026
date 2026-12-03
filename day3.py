@@ -60,9 +60,7 @@ def part1_solve(input_lines: list[str]) -> int:
 
 def part2_solve(input_lines: list[str]) -> int:
     rotated_squares = set()
-    all_tree_points = set()
-    for x, y in get_trees(input_lines):
-        all_tree_points.add(Point(x=x, y=y))
+    all_tree_points = {Point(x=x, y=y) for x, y in get_trees(input_lines)}
     for point1, point2 in itertools.combinations(all_tree_points, 2): # Two points make a line
         rotate_distance_x = point2.x - point1.x # compute distance can't use single line distance because of rotation
         rotate_distance_y = point2.y - point1.y
