@@ -83,7 +83,7 @@ def part2_solve(input_grid: list[str]) -> int:
 
 
 def main() -> None:
-    puzzle = Puzzle(year=2025, day=4)
+    puzzle = Puzzle(year=2026, day=4)
     data = puzzle.input_data
     example = puzzle.examples.pop()
     example_data = example.input_data.splitlines()
