@@ -9,10 +9,7 @@ load_dotenv()
 def find_min_instruction(input_line: str) -> str:
     input_length = len(input_line)
     alphabet = set(list(input_line))
-    try:
-        alphabet.remove('?')
-    except KeyError:
-        pass
+    alphabet.discard('?')
     if len(alphabet) == 0:
         return ' '
     if len(alphabet) == 1:
@@ -47,11 +44,12 @@ def part1_solve(input_lines: list[str]) -> int:
         parsed_lines.append((line, len(sample_inst)))
     return sum([z[1] for z in parsed_lines])
 
-
+# Brute force takes forever, guessed ahead to start and let it start from there
 def part2_solve(input_lines: list[str]) -> int:
     single_line = "".join(input_lines)
     min_instruction = find_min_instruction(single_line)
     return len(min_instruction)
+
 
 def main() -> None:
     puzzle = Puzzle(year=2026, day=4)
@@ -61,9 +59,24 @@ def main() -> None:
 
     ic(part1_solve(example_data))
     ic(part1_solve(puzzle.input_data.splitlines()))
-    #
-    # ic(part2_solve(example_data))
-    # ic(part2_solve(puzzle.input_data.splitlines()))
+
+    example_data2 = ["rro??",
+                    "?g",
+                    "?g???",
+                    "??r?????",
+                    "??g?",
+                    "??",
+                    "yy?v?o",
+                    "???v",
+                    "b?g??",
+                    "?y??v?or",
+                    "????r?o",
+                    "??",
+                    "?????",
+                    "?r??v?r"]
+
+    ic(part2_solve(example_data2))
+    ic(part2_solve(puzzle.input_data.splitlines()))
 
 
 if __name__ == '__main__':
