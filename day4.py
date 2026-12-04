@@ -1,86 +1,57 @@
-from collections import Counter
-from typing import Tuple
-import more_itertools
-import networkx
+import itertools
 from aocd.models import Puzzle
-from icecream import ic
 from dotenv import load_dotenv
-import numpy as np
-from more_itertools import peekable, strip
-from more_itertools.recipes import flatten, pairwise
-from itertools import cycle
-import copy
-from functools import reduce, cache
-from collections import deque
-from sympy import symbols, Function, Eq, Piecewise
-from sympy import solve
-from shapely.geometry.polygon import Polygon, LinearRing
-from scipy import ndimage
-from heapq import heappop, heappush
-from dataclasses import dataclass, field
+from icecream import ic
 
 load_dotenv()
 
 
-def get_neighbors(grid, i, j):
-    if not grid or not grid[0]:
-        return []
-    rows, cols = len(grid), len(grid[0])
-    directions = [(-1,-1), (-1,0), (-1,1), (0,-1), (0,1), (1,-1), (1,0), (1,1)]
-    neighbors = []
-    for di, dj in directions:
-        ni, nj = i + di, j + dj
-        if 0 <= ni < rows and 0 <= nj < cols:
-            neighbors.append(grid[ni][nj])
-    return neighbors
+def find_min_instruction(input_line: str) -> str:
+    input_length = len(input_line)
+    alphabet = set(list(input_line))
+    try:
+        alphabet.remove('?')
+    except KeyError:
+        pass
+    if len(alphabet) == 0:
+        return ' '
+    if len(alphabet) == 1:
+        return alphabet.pop()
 
-def part1_solve(input_grid: list[str]) -> int:
-    grid = []
-    for row in input_grid:
-        current_row = []
-        for col in row:
-            current_row.append(col)
-        grid.append(current_row)
-    access_points = {}
-    for row_index, row in enumerate(grid):
-        for col_index, col in enumerate(row):
-            if col == '@':
-                adjs = ic(get_neighbors(grid, row_index, col_index))
-                counts = Counter(adjs)
-                paper_counts = counts.get('@', 0)
-                if paper_counts < 4:
-                    access_points[(row_index, col_index)] = paper_counts
-    return len(access_points)
+    matchup = list(input_line)
+    min_length = len(alphabet)
+    current_length = len(alphabet)
+    while current_length <= input_length:
+        results = itertools.product(alphabet, repeat=current_length)
+        for result in results:
+            if len(set(result)) < min_length:
+                continue
+            segment = list(result)
+            while len(segment) < input_length:
+                segment += segment
+            segment = segment[:input_length]
+            for old, new in zip(matchup, segment):
+                if old == '?':
+                    continue
+                if old != new:
+                    break
+            else:
+                return "".join(result)
+        current_length += 1
+    return ''
+
+def part1_solve(input_lines: list[str]) -> int:
+    parsed_lines = []
+    for line in input_lines:
+        sample_inst = find_min_instruction(line)
+        parsed_lines.append((line, len(sample_inst)))
+    return sum([z[1] for z in parsed_lines])
 
 
-def part2_solve(input_grid: list[str]) -> int:
-    grid = []
-    for row in input_grid:
-        current_row = []
-        for col in row:
-            current_row.append(col)
-        grid.append(current_row)
-
-    removed = {}
-    current_iteration = 0
-    while True:
-        remove_count = 0
-        for row_index, row in enumerate(grid):
-            for col_index, col in enumerate(row):
-                if col == '@':
-                    adjs = ic(get_neighbors(grid, row_index, col_index))
-                    counts = Counter(adjs)
-                    paper_counts = counts.get('@', 0)
-                    if paper_counts < 4:
-                        remove_count += 1
-                        grid[row_index][col_index] = 'x'
-        if remove_count == 0:
-            break
-        else:
-            removed[current_iteration] = remove_count
-            current_iteration += 1
-    return sum(removed.values())
-
+def part2_solve(input_lines: list[str]) -> int:
+    single_line = "".join(input_lines)
+    min_instruction = find_min_instruction(single_line)
+    return len(min_instruction)
 
 def main() -> None:
     puzzle = Puzzle(year=2026, day=4)
@@ -90,9 +61,9 @@ def main() -> None:
 
     ic(part1_solve(example_data))
     ic(part1_solve(puzzle.input_data.splitlines()))
-
-    ic(part2_solve(example_data))
-    ic(part2_solve(puzzle.input_data.splitlines()))
+    #
+    # ic(part2_solve(example_data))
+    # ic(part2_solve(puzzle.input_data.splitlines()))
 
 
 if __name__ == '__main__':
