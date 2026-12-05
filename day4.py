@@ -8,9 +8,10 @@ load_dotenv()
 
 
 def find_min_instruction(input_line: str) -> str:
+    any_char = '?'
     input_length = len(input_line)
     alphabet = set(list(input_line))
-    alphabet.discard('?')
+    alphabet.discard(any_char)
     if len(alphabet) == 0:
         return ' '
     if len(alphabet) == 1:
@@ -20,7 +21,7 @@ def find_min_instruction(input_line: str) -> str:
     min_length = len(alphabet)
     current_length = len(alphabet)
     while current_length <= input_length:
-        results = itertools.product(alphabet, repeat=current_length)
+        results = itertools.product(alphabet, repeat=current_length) # this is ok when instruction sizes are small otherwise guess the start point
         for result in results:
             if len(set(result)) < min_length:
                 continue
@@ -29,12 +30,12 @@ def find_min_instruction(input_line: str) -> str:
                 segment += segment
             segment = segment[:input_length]
             for old, new in zip(matchup, segment):
-                if old == '?':
+                if old == any_char:
                     continue
                 if old != new:
                     break
             else:
-                return "".join(result)
+                return ''.join(result)
         current_length += 1
     return ''
 
