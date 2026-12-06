@@ -26,19 +26,6 @@ from dataclasses import dataclass, field
 load_dotenv()
 
 
-# @dataclass
-# class Light:
-#     id: int
-#     connections: list[int]
-#
-#
-#     def add_text(self, new_text: str) -> None:
-#         self.numbers_text.append(new_text)
-#
-#     def add(self, new_number: int) -> None:
-#         self.numbers.append(new_number)
-
-
 def part1_solve(input_lines: list[str]) -> int:
     current_lights = {}
     for input_line in input_lines:
@@ -52,7 +39,6 @@ def part1_solve(input_lines: list[str]) -> int:
                 current_lights[connected_id] = [new_id]
             else:
                 current_lights[connected_id].append(new_id)
-
     g = nx.Graph()
     for k, v in current_lights.items():
         if not g.has_node(k):
@@ -65,17 +51,6 @@ def part1_solve(input_lines: list[str]) -> int:
     if len(k) == 1:
         return k[0]
     return k[0]
-
-
-    # n_connected = 0
-    # for k, v in current_lights.items():
-    #     if len(v) > n_connected:
-    #         n_connected = len(v)
-    #
-    # most_connected = [k for k,v in current_lights.items() if len(v) == n_connected]
-    # if len(most_connected) == 1:
-    #     return most_connected[0]
-    # return most_connected[0]
 
 
 def part2_solve(input_lines: list[str]) -> int:
