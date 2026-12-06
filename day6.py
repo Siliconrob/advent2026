@@ -88,9 +88,14 @@ def part2_solve(input_lines: list[str]) -> tuple | None:
     # rotate 4 different ways max because 2d grid
     # z dimension multiplier for imaginary vector
     for location_fn, z in itertools.product((rotation1, rotation2), range(4)):
-        if location_fn(points[1], 1j ** z) in vectors.values() and location_fn(points[2], 1j ** z) in vectors.values():
-            result = location_fn(points[3], 1j ** z) # found a match
-            return int(result.real), int(result.imag) # convert to int position from vector
+        matches = 0
+        match_point = None
+        for point in points:
+            match_point = location_fn(point, 1j ** z)
+            if match_point in vectors.values():
+                matches += 1
+        if matches == 3 and match_point is not None:
+            return int(match_point.real), int(match_point.imag)  # convert to int position from vector
     return None
 
 
