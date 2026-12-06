@@ -100,30 +100,7 @@ def part1_solve(input_lines: list[str]) -> int:
 
 
 def part2_solve(input_lines: list[str]) -> int:
-    # Idea from reddit users
-    # Create a split positions summation array
-    # and then every iteration sums up every possible choice left + right in the iteration beam
-    # then sum all the beam runs
-
-    current_beams = [0] * len(input_lines[0])
-    current_beams[get_indices(input_lines[0], ['S']).pop()] += 1
-    split_positions = []
-    for line_index, input_line in enumerate(input_lines):
-        split_indexes = get_indices(input_line, ['^'])
-        if len(split_indexes) > 0:
-            split_positions.append(set(split_indexes))
-
-    for current_split in split_positions:
-        new_beams = [0] * len(input_lines[0])
-        for i, count in enumerate(current_beams):
-            if count > 0:
-                if i in current_split:
-                    new_beams[i - 1] += count
-                    new_beams[i + 1] += count
-                else:
-                    new_beams[i] += count
-        current_beams = new_beams
-    return sum(current_beams)
+    return 0
 
 
 def main() -> None:
@@ -133,10 +110,10 @@ def main() -> None:
     example_data = example.input_data.splitlines()
 
     ic(part1_solve(example_data))
-    ic(part1_solve(puzzle.input_data.splitlines()))
-
-    ic(part2_solve(example_data))
-    ic(part2_solve(puzzle.input_data.splitlines()))
+    # ic(part1_solve(puzzle.input_data.splitlines()))
+    #
+    # ic(part2_solve(example_data))
+    # ic(part2_solve(puzzle.input_data.splitlines()))
 
 
 if __name__ == '__main__':

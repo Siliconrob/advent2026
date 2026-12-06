@@ -76,7 +76,7 @@ def part2_solve(input_lines: list[str]) -> tuple | None:
 
     axis_length = isqrt(len(g.nodes))
     match_graphs = isomorphism.GraphMatcher(g, nx.grid_2d_graph(axis_length, axis_length))
-    match_graphs.is_isomorphic() # build the mapping tables
+    match_graphs.is_isomorphic() # build the mapping tables as a side effect of doing the check for isomorphism ( I know it is isomorphic by nature of the input )
     vectors = dict(zip(range(1, 4), (47 + 30j, 29 + 59j, 56 + 35j)))
     points = [complex(*match_graphs.mapping[node_id]) for node_id in [1, 2, 3, 2026]] # get the imaginary locations of the target_points
 
