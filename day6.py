@@ -80,7 +80,7 @@ def part2_solve(input_lines: list[str]) -> tuple | None:
     vectors = dict(zip(range(1, 4), (47 + 30j, 29 + 59j, 56 + 35j)))
     points = [complex(*match_graphs.mapping[node_id]) for node_id in [1, 2, 3, 2026]] # get the imaginary locations of the target_points
 
-    # I don't know got to do the rotations of the grid and this formula works
+    # I don't know got to do the rotations of the grid and this formula works that reddit says
     transpose = vectors[1] - points[0]
     rotation1 = lambda z, c: (z + transpose - vectors[1]) * c + vectors[1]
     rotation2 = lambda z, c: (z + transpose - vectors[1]).conjugate() * c + vectors[1]
