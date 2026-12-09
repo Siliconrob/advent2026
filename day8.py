@@ -54,7 +54,7 @@ def part1_solve(input_lines: list[str]) -> str:
     password = islice(current_password, generator.start_index - 1, generator.start_index + generator.length - 1)
     return ''.join(password)
 
-# reddit tips to find index at arbitraty location
+# reddit tips to find index at arbitrary location
 # password grows quadratically -> find square root to locate start index of root segment
 # segment index is offset by current index
 # recursively call the same function until you get back to seed index length and then pull corresponding element
