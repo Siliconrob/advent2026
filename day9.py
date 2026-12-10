@@ -6,6 +6,7 @@ from urllib.response import addinfo
 
 import more_itertools
 import networkx
+import networkx as nx
 import shapely
 from aocd.models import Puzzle
 from icecream import ic
@@ -30,36 +31,90 @@ from itertools import pairwise
 load_dotenv()
 
 
+
+
+def position_value(input_char: str, row: int, col: int) -> int:
+    print_times = {
+        '|': 2,
+        '-': 3,
+        'F': 5,
+        '7': 7,
+        'L': 11,
+        'J': 13
+    }
+    return print_times.get(input_char, 0) * ( 1 + row + (col * 1000))
+
+def print_time(output_grid: list[str]) -> int:
+    total = 0
+    for x, row in enumerate(output_grid):
+        for y, char in enumerate(row):
+            total += position_value(char, x, y)
+    return total
+
+
+def initialize_grid(input_lines: list[str]) -> dict:
+    the_grid = {}
+    for x, row in enumerate(input_lines):
+        for y, char in enumerate(row):
+            the_grid[(y, x)] = char
+    return the_grid
+
+
 @dataclass
-class Point:
-    x: int
-    y: int
+class Neighbors:
+    E: str | None
+    W: str | None
+    N: str | None
+    S: str | None
 
-
-def parse_coords(input_lines: list[str]) -> list[Point]:
-    points = []
-    for line in input_lines:
-        x, y = line.split(',')
-        points.append(Point(int(x), int(y)))
-    return points
 
 
 def part1_solve(input_lines: list[str]) -> int:
-    coords = parse_coords(input_lines)
-    max_size = None
-    for combo in combinations(coords, 2):
-        point1, point2 = combo
-        width = abs(point1.x - point2.x) + 1
-        height = abs(point1.y - point2.y) + 1
-        new_area = width * height
-        if max_size is None or new_area > max_size:
-            max_size = new_area
-    return max_size
+    grid = initialize_grid(input_lines)
+
+    completed_positions = set()
+    for coord, value in grid.items():
+        if value != '.':
+            completed_positions.add(coord)
+
+    while len(completed_positions) < len(grid.keys()):
+        for coord, value in grid.items():
+            if coord in completed_positions:
+                continue
+            x, y = coord
+            neighbors = Neighbors(E=grid.get((x - 1, y)),
+                                  W=grid.get((x + 1, y)),
+                                  N=grid.get((x, y + 1)),
+                                  S=grid.get((x, y - 1)))
+            # if neighbors.N is None and neighbors.E is None:
+            # if neighbors.N is None and neighbors.W is None:
+            # if neighbors.S is None and neighbors.E is None:
+            # if neighbors.S is None and neighbors.W is None:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    return 0
+
 
 def part2_solve(input_lines: list[str], begin_range: int, end_range: int) -> int:
     return 0
 
 def main() -> None:
+    # ic(print_time(['F-7',
+    #                '|#|',
+    #                'L-J']))
+
     puzzle = Puzzle(year=2026, day=9)
     data = puzzle.input_data
     example = puzzle.examples.pop()
