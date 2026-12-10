@@ -50,16 +50,16 @@ def part1_solve(input_data:str) -> int:
                 for x, elem in enumerate(row):
                     if elem != '#':
                         east = None if x - 1 < 0 else maze_detail[y][x - 1]
-                        if east is not None:
+                        if east is not None  and east != '#':
                             g.add_edge((y, x), (y, x - 1))
                         west = None if x + 1 > row_length - 1 else maze_detail[y][x + 1]
-                        if west is not None:
+                        if west is not None and west != '#':
                             g.add_edge((y, x), (y, x + 1))
                         south = None if y + 1 > len(maze_detail) - 1 else maze_detail[y + 1][x]
-                        if south is not None:
+                        if south is not None and south != '#':
                             g.add_edge((y, x), (y + 1, x))
                         north = None if y - 1 < 0 else maze_detail[y - 1][x]
-                        if north is not None:
+                        if north is not None and north != '#':
                             g.add_edge((y, x), (y - 1, x))
             end_node = (len(maze_detail)-1, len(maze_detail[-1])-1)
             path = nx.shortest_path(g, (0,0), end_node)
