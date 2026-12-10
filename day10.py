@@ -16,7 +16,7 @@ load_dotenv()
 
 
 def part1_solve(input_data:str) -> int:
-    maze_counts = {}
+    maze_counts = []
     for region_data in input_data.split('\n\n'):
         mazes = []
         maze_lines = region_data.splitlines()
@@ -43,7 +43,6 @@ def part1_solve(input_data:str) -> int:
 
         for maze_index, maze in enumerate(mazes):
             maze_detail = np.rot90(np.array([list(elem) for elem in maze], str))
-            # fixed_mazes.append(maze_detail)
             g = nx.Graph()
             for y, row in enumerate(maze_detail):
                 row_length = len(row)
@@ -63,8 +62,9 @@ def part1_solve(input_data:str) -> int:
                             g.add_edge((y, x), (y - 1, x))
             end_node = (len(maze_detail)-1, len(maze_detail[-1])-1)
             path = nx.shortest_path(g, (0,0), end_node)
-            maze_counts[maze_index] = len(path) - 1
-    return math.prod(maze_counts.values())
+            maze_counts.append(len(path) - 1)
+    h = math.prod(maze_counts)
+    return h
 
 
 def part2_solve(input_lines: list[str]) -> int:
