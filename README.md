@@ -1,4 +1,4 @@
-# Advent of Code 2026 [![forthebadge made-with-python](http://ForTheBadge.com/images/badges/made-with-python.svg)](https://www.python.org/)
+# Advent of Code 2026
 
 ![](https://img.shields.io/badge/day%20📅-11-blue)
 ![](https://img.shields.io/badge/stars%20⭐-18-yellow)
