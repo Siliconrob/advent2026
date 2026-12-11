@@ -228,7 +228,7 @@ def part2_solve(input_lines: list[str]) -> int:
 
 
 def main() -> None:
-    puzzle = Puzzle(year=2025, day=11)
+    puzzle = Puzzle(year=2026, day=11)
     data = puzzle.input_data
     example = puzzle.examples.pop()
     example_data = example.input_data.splitlines()

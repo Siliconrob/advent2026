@@ -79,10 +79,10 @@ def main() -> None:
     data = puzzle.input_data
     example = puzzle.examples.pop()
 
-    ic(part1_solve(example.input_data))
-    ic(part1_solve(puzzle.input_data))
+    # ic(part1_solve(example.input_data))
+    # ic(part1_solve(puzzle.input_data))
     #
-    # ic(part2_solve(example_data))
+    ic(part2_solve(example_data.input_data))
     # ic(part2_solve(puzzle.input_data.splitlines()))
 
 
