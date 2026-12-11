@@ -16,8 +16,8 @@ load_dotenv()
 
 
 def part1_solve(input_data:str) -> int:
-    maze_counts = []
-    for region_data in input_data.split('\n\n'):
+    regions = {}  # type: ignore[var-annotated]
+    for region_index, region_data in enumerate(input_data.split('\n\n')):
         mazes = []
         maze_lines = region_data.splitlines()
         grid = []
@@ -40,7 +40,7 @@ def part1_solve(input_data:str) -> int:
             current_maze.append(rotated_line)
         mazes.append(current_maze)
 
-
+        maze_counts = {}  # type: ignore[var-annotated]
         for maze_index, maze in enumerate(mazes):
             maze_detail = np.rot90(np.array([list(elem) for elem in maze], str))
             g = nx.Graph()
@@ -62,9 +62,12 @@ def part1_solve(input_data:str) -> int:
                             g.add_edge((y, x), (y - 1, x))
             end_node = (len(maze_detail)-1, len(maze_detail[-1])-1)
             path = nx.shortest_path(g, (0,0), end_node)
-            maze_counts.append(len(path) - 1)
-    h = math.prod(maze_counts)
-    return h
+            maze_counts.setdefault(maze_index, len(path) - 1)
+        regions.setdefault(region_index, maze_counts)
+
+    region_values = [sum(region.values()) for region in regions.values()]
+    total = math.prod(region_values)
+    return total
 
 
 def part2_solve(input_lines: list[str]) -> int:
@@ -77,7 +80,7 @@ def main() -> None:
     example = puzzle.examples.pop()
 
     ic(part1_solve(example.input_data))
-    # ic(part1_solve(puzzle.input_data.splitlines()))
+    ic(part1_solve(puzzle.input_data))
     #
     # ic(part2_solve(example_data))
     # ic(part2_solve(puzzle.input_data.splitlines()))
