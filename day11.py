@@ -53,13 +53,7 @@ class InvertedInstruction:
             expr = self.conditional.replace(self.variable_name, str(input_value))
             if not eval(expr):
                 temp_results |= FiniteSet(input_value)
-        # temp_results = solveset(Eq(sympify(f'{val1} {op} {val2}'), input_value), x, domain=Interval.open(-oo, oo))
         return temp_results
-
-        # if self.conditional is None:
-        #     return temp_results
-        # temp_results |= FiniteSet(int(self.conditional.split(' ')[2].strip()))
-        # return temp_results
 
 
 def part2_solve(input_lines: list[str], target_value: int = 2026) -> int:
@@ -94,84 +88,6 @@ def part2_solve(input_lines: list[str], target_value: int = 2026) -> int:
         if part1_solve(input_lines, start_value) == 2026:
             valid_results.add(start_value)
     return len(valid_results)
-
-        # max_values = ic(len(results))
-        # results = FiniteSet()
-    # results = {2385}
-    #
-    # current_set = results
-    # # for variable in results:
-    # variable = 2385
-    #
-    # applied = solveset(Eq(4769 - x, variable), x, domain=Interval.open(-oo, oo))
-    # not_applied = solveset(Eq(x, variable), x, domain=Interval.open(-oo, oo))
-    # current_set = applied | not_applied
-    #
-    # new_set = FiniteSet()
-    # for variable in current_set:
-        # expr = Piecewise((4769 - x, x < variable), (y, True))
-        # target = Symbol("target", real=True)
-        # sol_x_branch = solve(Eq(4769 - x, x < variable), x)
-        # sol_y_branch = solve(Eq(y, y), y)
-        # for_y = solve(expr)
-        #
-        # # expr_sub = expr.subs(x, 2385)
-        # # solveset(expr_sub, variable)
-        # j = solveset(expr,  y, domain=Reals)
-        #
-        # new_results = solveset(Eq(expr, 2026), y, domain=Reals)
-        #
-        # # result = solve(Eq(4769 - x, variable))
-
-    # possible_numbers = [[NumberRange(target_value, target_value)]]
-    # for index, instruction in enumerate(input_lines[::-1]):
-    #     segments = instruction.split('=')[1].split('if')
-    #     conditional = segments[1].strip() if len(segments) > 1 else None
-    #     expression = segments[0].strip()
-    #     expression = expression.replace('+', '-') if expression.find('+') > -1 else expression.replace('-', '+')
-    #     new_ranges = []
-    #     for z in possible_numbers[-1]:  # type: ignore[attr-defined]
-    #         if conditional is None:
-    #             new_min = eval(expression.replace('acc', str(z.start)))
-    #             new_max =eval(expression.replace('acc', str(z.end)))
-    #             new_ranges.append(NumberRange(start=new_min, end=new_max))
-    #             continue
-    #         _, condition, branch_value = parse('{} {} {:d}', conditional)
-    #         if condition == '<':
-    #             if z.start < branch_value:
-    #                 new_min = eval(expression.replace('acc', str(z.start)))
-    #                 if z.end < branch_value:
-    #                     new_max = eval(expression.replace('acc', str(z.end)))
-    #                 else:
-    #                     new_max = eval(expression.replace('acc', str(branch_value - 1)))
-    #                 new_ranges.append(NumberRange(start=new_min, end=new_max))
-    #                 continue
-    #             new_ranges.append(NumberRange(start=z.start, end=z.end))
-    #
-    #
-    #             continue
-    #         else:
-    #             if z.end > branch_value:
-    #                 new_max = eval(expression.replace('acc', str(z.end)))
-    #                 if z.start > branch_value:
-    #                     new_min = eval(expression.replace('acc', str(z.start)))
-    #                 else:
-    #                     new_min = eval(expression.replace('acc', str(branch_value + 1)))
-    #                 new_ranges.append(NumberRange(start=new_min, end=new_max))
-    #                 continue
-    #             if z.end < branch_value:
-    #                 new_ranges.append(NumberRange(start=z.start, end=z.end))
-    #                 continue
-    #     possible_numbers.append(new_ranges)
-    #
-    # total_items = 0
-    # for k, v in possible_numbers.items():  # type: ignore[attr-defined]
-    #     if k < 0:
-    #         continue
-    #     total_items += len(v)
-    # return total_items
-
-
 
 
 def main() -> None:
