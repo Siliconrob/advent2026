@@ -139,38 +139,6 @@ def parse_mazes(input_data: str) -> dict[int, MazeRegion]:
         parsed[region_index] = MazeRegion(simply_mazes)
     return parsed
 
-#
-# DIRECTIONS = [(-1, 0), (0, 1), (1, 0), (0, -1)]
-#
-# def can_move(region: np.array, pos: tuple[int, int], dir: tuple[int, int]) -> bool:  # type: ignore[valid-type]
-#     i, j = pos
-#     di, dj = dir
-#     ni, nj = i + di, j + dj
-#     if ni < 0 or ni >= len(region) or nj < 0 or nj >= region.shape[0]:
-#         return False
-#     return region[ni][nj] != '#'
-#
-# def move(region: np.array, pos: tuple[int, int], dir: tuple[int, int]) -> tuple[int, int]:
-#     if not can_move(region, pos, dir):
-#         return pos
-#     i, j = pos
-#     di, dj = dir
-#     return (i + di, j + dj)
-
-# @dataclass
-# class Point:
-#     location: tuple[int, int]
-#
-#     @property
-#     def x(self) -> int:
-#         return self.location[1]
-#
-#     @property
-#     def y(self) -> int:
-#         return self.location[0]
-#
-#     def distance(self, target: Point) -> int:
-#         return abs(self.x - target.x) + abs(self.y - target.y)
 
 
 def part2_solve(input_data:str) -> int:
