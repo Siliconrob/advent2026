@@ -1,8 +1,8 @@
 # Advent of Code 2026
 
-![](https://img.shields.io/badge/day%20📅-11-blue)
-![](https://img.shields.io/badge/stars%20⭐-18-yellow)
-![](https://img.shields.io/badge/days%20completed-8-red)
+![](https://img.shields.io/badge/day%20📅-12-blue)
+![](https://img.shields.io/badge/stars%20⭐-19-yellow)
+![](https://img.shields.io/badge/days%20completed-9-red)
 
 - Using `PyCharm` with `Python 3.15`
 
