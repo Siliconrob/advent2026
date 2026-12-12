@@ -89,19 +89,18 @@ def part2_solve(input_lines: list[str], target_value: int = 2026) -> int:
             valid_results.add(start_value)
     return len(valid_results)
 
-
 def main() -> None:
     puzzle = Puzzle(year=2026, day=11)
     data = puzzle.input_data
     example = puzzle.examples.pop()
     example_data = example.input_data.splitlines()
 
-    # ic(part1_solve(example_data))
+    ic(part1_solve(example_data))
     # ic(part1_solve(puzzle.input_data.splitlines()))
 
     ic(part2_solve(example_data))
+    # This takes a loooooong time to run.  There is an issue with the formula expansion i must be missing
     # ic(part2_solve(puzzle.input_data.splitlines()))
-
 
 if __name__ == '__main__':
     main()
