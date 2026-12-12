@@ -4,9 +4,8 @@ from dataclasses import dataclass
 from aocd.models import Puzzle
 from dotenv import load_dotenv
 from icecream import ic
-from parse import parse
-from sympy import solve, Eq, Piecewise, solveset, Reals, Symbol, Interval, oo, FiniteSet, Expr, sympify, Set
-from sympy.abc import x, y
+from sympy import solve, Eq, solveset, Interval, oo, FiniteSet, sympify, Set
+from sympy.abc import x
 
 load_dotenv()
 
