@@ -3,6 +3,7 @@ import heapq
 import math
 from collections import deque
 from dataclasses import dataclass, field
+from heapq import heappush, heappop
 from itertools import repeat
 
 import networkx as nx
@@ -88,26 +89,84 @@ class MoveValues:
     up: int = INFINITY
     down: int = INFINITY
 
-    def step(self) -> Step:
-        values = {
-            Step.LEFT: self.left,
-            Step.RIGHT: self.right,
-            Step.UP: self.up,
-            Step.DOWN: self.down,
+    def next(self, no_move_value: int = 0) -> dict[Step, int]:
+        return {
+            Step.LEFT: no_move_value if self.left == INFINITY else self.left + no_move_value,
+            Step.RIGHT: no_move_value if self.right == INFINITY else self.right + no_move_value,
+            Step.UP: no_move_value if self.up == INFINITY else self.up + no_move_value,
+            Step.DOWN: no_move_value if self.down == INFINITY else self.down + no_move_value,
         }
-        current_min = 0
-        next_step = None
-        for k, v in values.items():
-            if current_min == 0 and v > 0:
-                current_min = v
-                next_step = k
-                continue
-            if current_min > v > 0:
-                current_min = v
-                next_step = k
-        if next_step is None:
-            raise ValueError("next_step must be defined")
-        return next_step
+
+        # current_min = 0
+        # next_step = None
+        # for k, v in values.items():
+        #     if current_min == 0 and v > 0:
+        #         current_min = v
+        #         next_step = k
+        #         continue
+        #     if current_min > v > 0:
+        #         current_min = v
+        #         next_step = k
+        # if next_step is None:
+        #     raise ValueError("next_step must be defined")
+        # return next_step
+
+
+@dataclass
+class MazeSearch:
+    id: int
+    end_location: tuple[int, int]
+    current_location: tuple[int, int] = (0,0)
+    # path: deque() = field(default_factory=deque)
+
+    @property
+    def manhattan_distance(self) -> int:
+
+        current_y, current_x = self.current_location
+        end_y, end_x = self.end_location
+        if current_y < 0:
+            return INFINITY
+        if current_y > end_y:
+            return INFINITY
+        if current_x < 0:
+            return INFINITY
+        if current_x > end_x:
+            return INFINITY
+        return abs(self.current_location[0] - self.end_location[0]) + abs(self.current_location[1] - self.end_location[1])
+
+    @property
+    def at_destination(self) -> bool:
+        return self.end_location[0] == self.current_location[0] and self.end_location[1] == self.current_location[1]
+
+    def move(self, search_grid: nx.Graph, direction: Step) -> MazeSearch:
+        current_node = search_grid[self.current_location]
+        y, x = self.current_location
+        poss_moves = self.next_moves(search_grid, y, x)
+        if direction == Step.UP and poss_moves.up < INFINITY:
+            self.current_location = (y - 1, x)
+        if direction == Step.DOWN and poss_moves.down < INFINITY:
+            self.current_location = (y + 1, x)
+        if direction == Step.LEFT and poss_moves.left < INFINITY:
+            self.current_location = (y, x - 1)
+        if direction == Step.RIGHT and poss_moves.right < INFINITY:
+            self.current_location = (y, x + 1)
+        return MazeSearch(id=self.id, end_location=self.end_location, current_location=self.current_location)
+
+    def next_moves(self, search_grid: nx.Graph, y: int, x: int) -> MoveValues:
+        adjacent = MoveValues()
+        left = (y, x - 1)
+        if search_grid.has_edge(self.current_location, left):
+            adjacent.left = search_grid.get_edge_data(self.current_location, left)["distance"]
+        right = (y, x + 1)
+        if search_grid.has_edge(self.current_location, right):
+            adjacent.right = search_grid.get_edge_data(self.current_location, right)["distance"]
+        up = (y - 1, x)
+        if search_grid.has_edge(self.current_location, up):
+            adjacent.up = search_grid.get_edge_data(self.current_location, up)["distance"]
+        down = (y + 1, x)
+        if search_grid.has_edge(self.current_location, down):
+            adjacent.down = search_grid.get_edge_data(self.current_location, down)["distance"]
+        return adjacent
 
 
 @dataclass
@@ -115,51 +174,6 @@ class Maze:
     id: int
     grid: nx.Graph
     end_location: tuple[int, int]
-    robot_location: tuple[int, int] = (0,0)
-    path: deque[Step] = field(default_factory=deque)
-
-    def move(self, direction: Step) -> None:
-        current_node = self.grid[self.robot_location]
-        y, x = self.robot_location
-        poss_moves = self.next_moves
-        self.path.append(direction)
-
-        if direction == Step.UP and poss_moves.up < INFINITY:
-            self.robot_location = (y - 1, x)
-            return
-        if direction == Step.DOWN and poss_moves.down < INFINITY:
-            self.robot_location = (y + 1, x)
-            return
-        if direction == Step.LEFT and poss_moves.left < INFINITY:
-            self.robot_location = (y, x - 1)
-            return
-        if direction == Step.RIGHT and poss_moves.right < INFINITY:
-            self.robot_location = (y, x + 1)
-            return
-
-    @property
-    def next_moves(self) -> MoveValues:
-        current_node = self.grid[self.robot_location]
-        y, x = self.robot_location
-        adjacent = MoveValues()
-        left = (y, x - 1)
-        if self.grid.has_edge(self.robot_location, left):
-            adjacent.left = self.grid.get_edge_data(self.robot_location, left)["distance"]
-        right = (y, x + 1)
-        if self.grid.has_edge(self.robot_location, right):
-            adjacent.right = self.grid.get_edge_data(self.robot_location, right)["distance"]
-        up = (y - 1, x)
-        if self.grid.has_edge(self.robot_location, up):
-            adjacent.up = self.grid.get_edge_data(self.robot_location, up)["distance"]
-        down = (y + 1, x)
-        if self.grid.has_edge(self.robot_location, down):
-            adjacent.down = self.grid.get_edge_data(self.robot_location, down)["distance"]
-        return adjacent
-
-
-    @property
-    def at_destination(self) -> bool:
-        return self.end_location[0] == self.robot_location[0] and self.end_location[1] == self.robot_location[1]
 
 
 @dataclass
@@ -226,45 +240,87 @@ def parse_mazes(input_data: str) -> dict[int, MazeRegion]:
         parsed[region_index] = MazeRegion(simply_mazes)
     return parsed
 
-def next_move(mazes: list[Maze]) -> Step:
-    values = MoveValues(left=0, right=0, up=0, down=0)
-    for index, maze in enumerate(mazes):
-        can_moves = maze.next_moves
-        values.left += 0 if can_moves.left == INFINITY else can_moves.left
-        values.right += 0 if can_moves.right == INFINITY else can_moves.right
-        values.up += 0 if can_moves.up == INFINITY else can_moves.up
-        values.down += 0 if can_moves.down == INFINITY else can_moves.down
-    return values.step()
+# def next_move(mazes: list[Maze]) -> Step:
+#     values = MoveValues(left=0, right=0, up=0, down=0)
+#     for index, maze in enumerate(mazes):
+#         can_moves = maze.next_moves
+#         values.left += 0 if can_moves.left == INFINITY else can_moves.left
+#         values.right += 0 if can_moves.right == INFINITY else can_moves.right
+#         values.up += 0 if can_moves.up == INFINITY else can_moves.up
+#         values.down += 0 if can_moves.down == INFINITY else can_moves.down
+#     return values.step()
 
 
 def part2_solve(input_data:str) -> int:
+
+    region_paths = {}
     for region_id, region_mazes in parse_mazes(input_data).items():
-        # heap = [(0,0)]
-        heap = []
+        maze_lookups = {z.id: z.grid for z in region_mazes.mazes }
+        goal = region_mazes.mazes[0].end_location
+        heap = []  # type: ignore[var-annotated]
+        path = ''
+        initial_searches = [MazeSearch(id=z.id, end_location=goal) for z in region_mazes.mazes]
+        start_score = sum([z.manhattan_distance for z in initial_searches])
+        heappush(heap, (start_score, (path, initial_searches)))
         while True:
-            if all([z.at_destination for z in region_mazes.mazes]):
+            search_score, item = heappop(heap)
+            current_path, current_searches = item
+            ic(current_path)
+            if all([z.at_destination for z in current_searches]):
+                region_paths[region_id] = current_path
                 break
-            next_step = ic(next_move(region_mazes.mazes))
-            for m in region_mazes.mazes:
-                m.move(next_step)
-
-            # current_location = heapq.heappop(heap)
-            # if current_location
-        # while current_x < end_x and current_y < end_y:
-        #     for maze in region_mazes:
-        #         start_point = np.array([current_x, current_y])
-        #         end_point = np.array([end_x, end_y])
-        #         man_dist = np.linalg.norm(start_point - end_point, ord=1)
-        #     break
-    return 0
 
 
 
+            # for s in current_searches:
+            #     maze = maze_lookups[s.id]
+            #     poss_moves = s.next_moves(maze,s.current_location[0], s.current_location[1])
+            #     new_searches = {
+            #         Step.LEFT: poss_moves.left + search_score,
+            #         Step.RIGHT: poss_moves.right + search_score,
+            #         Step.UP: poss_moves.up + search_score,
+            #         Step.DOWN: poss_moves.down + search_score
+            #     }
+            #     for next_step, score in new_searches.items():
+            #         new_path = current_path + next_step
+            #         moved_searches = [z.move(direction=next_step, search_grid=maze) for z in current_searches]
+            #         heappush(heap, (score, (new_path, moved_searches)))
 
+            step_scores = {}
+            for _, next_step in enumerate(Step):
 
-
-
-
+                for s in current_searches:
+                    maze = maze_lookups[s.id]
+                    poss_moves = s.next_moves(maze,s.current_location[0], s.current_location[1])
+                    scores = poss_moves.next()
+                    if len(step_scores.keys()) == 0:
+                        step_scores.update(scores)
+                    for k, v in scores.items():
+                        step_scores[k] += v
+                    # search_values = {
+                    #     Step.LEFT: poss_moves.left + search_score,
+                    #     Step.RIGHT: poss_moves.right + search_score,
+                    #     Step.UP: poss_moves.up + search_score,
+                    #     Step.DOWN: poss_moves.down + search_score
+                    # }
+                    # if search_values.get(next_step) > INFINITY:  # type: ignore[operator]
+                    #     continue
+                    # next_search = s.move(direction=next_step, search_grid=maze)
+                    # new_searches.append((scores, next_search))
+            for step, value in step_scores.items():
+                new_searches = []
+                new_path = current_path + step.value
+                if value == 0:
+                    continue
+                for s in current_searches:
+                    maze = maze_lookups[s.id]
+                    next_search = s.move(direction=step, search_grid=maze)
+                    new_searches.append(next_search)
+                if len(new_searches) > 1:
+                    # move_score = search_score + sum([z.manhattan_distance for z in new_searches])
+                    move_score = sum([z.manhattan_distance for z in new_searches])
+                    heappush(heap, (move_score, (new_path, new_searches)))
+    return math.prod([len(z) for z in region_paths.values()])
 
 def main() -> None:
     puzzle = Puzzle(year=2026, day=10)
