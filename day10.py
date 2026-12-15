@@ -5,6 +5,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from heapq import heappush, heappop
 from itertools import repeat
+from typing import Any
 
 import networkx as nx
 import numpy as np
@@ -118,6 +119,11 @@ class MazeSearch:
     end_location: tuple[int, int]
     current_location: tuple[int, int] = (0,0)
     # path: deque() = field(default_factory=deque)
+
+    def path_to_goal(self, search_grid: nx.Graph) -> list[tuple[int, int]]:
+       result = nx.shortest_path(search_grid, self.current_location, self.end_location)
+       return result
+
 
     @property
     def manhattan_distance(self) -> int:
@@ -296,17 +302,8 @@ def part2_solve(input_data:str) -> int:
                     if len(step_scores.keys()) == 0:
                         step_scores.update(scores)
                     for k, v in scores.items():
+                        # if v == INFINITY and step_scores.get(k) != INFINITY:
                         step_scores[k] += v
-                    # search_values = {
-                    #     Step.LEFT: poss_moves.left + search_score,
-                    #     Step.RIGHT: poss_moves.right + search_score,
-                    #     Step.UP: poss_moves.up + search_score,
-                    #     Step.DOWN: poss_moves.down + search_score
-                    # }
-                    # if search_values.get(next_step) > INFINITY:  # type: ignore[operator]
-                    #     continue
-                    # next_search = s.move(direction=next_step, search_grid=maze)
-                    # new_searches.append((scores, next_search))
             for step, value in step_scores.items():
                 new_searches = []
                 new_path = current_path + step.value
@@ -318,8 +315,11 @@ def part2_solve(input_data:str) -> int:
                     new_searches.append(next_search)
                 if len(new_searches) > 1:
                     # move_score = search_score + sum([z.manhattan_distance for z in new_searches])
-                    move_score = sum([z.manhattan_distance for z in new_searches])
-                    heappush(heap, (move_score, (new_path, new_searches)))
+                    # for z in new_searches:
+                    #     z.at_destination = True
+                    manhattan_score = sum([z.manhattan_distance for z in new_searches])
+                    # goal_score = sum([len(z.path_to_goal(maze_lookups[z.id])) for z in new_searches])
+                    heappush(heap, (manhattan_score, (new_path, new_searches)))
     return math.prod([len(z) for z in region_paths.values()])
 
 def main() -> None:
@@ -340,10 +340,8 @@ def main() -> None:
 ###################
 
 """
-
     ic(part2_solve(example2))
     # ic(part2_solve(puzzle.input_data.splitlines()))
-
 
 if __name__ == '__main__':
     main()
